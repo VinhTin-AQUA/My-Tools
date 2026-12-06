@@ -12,6 +12,11 @@ export const routes: Routes = [
             import('./features/package-managers/package-managers').then((m) => m.PackageManagers),
     },
     {
+        path: 'find-all-files',
+        loadComponent: () =>
+            import('./features/find-all-files/find-all-files').then((m) => m.FindAllFiles),
+    },
+    {
         path: 'system-info',
         loadComponent: () => import('./features/system-info/system-info').then((m) => m.SystemInfo),
     },
