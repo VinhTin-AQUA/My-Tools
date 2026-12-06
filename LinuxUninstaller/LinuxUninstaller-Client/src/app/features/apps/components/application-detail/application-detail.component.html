@@ -2,10 +2,10 @@
 
 <div class="surface-panel flex flex-col gap-lg p-lg">
     <header class="flex flex-col gap-xs pe-10">
-        <h2 class="text-headline-sm text-on-surface">{{ app.Name }}</h2>
+        <h2 class="text-headline-sm text-on-surface">{{ app.name }}</h2>
 
-        @if (app.Description) {
-            <p class="text-body-sm text-on-surface-muted">{{ app.Description }}</p>
+        @if (app.description) {
+            <p class="text-body-sm text-on-surface-muted">{{ app.description }}</p>
         }
     </header>
 
@@ -13,51 +13,51 @@
         <div class="flex flex-col gap-0.5 sm:col-span-2">
             <dt class="text-caption text-on-surface-subtle">Package name</dt>
             <dd class="font-mono text-code break-all text-on-surface-variant">
-                {{ app.PackageName }}
+                {{ app.packageName }}
             </dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Version</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Version) }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.version) }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Publisher</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Publisher) }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.publisher) }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Package manager</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ app.PackageManager }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ app.packageManager }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Architecture</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Architecture) }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.architecture) }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Install date</dt>
             <dd class="text-body-sm text-on-surface-variant">
-                {{ app.InstallDate ? (app.InstallDate | date: 'mediumDate') : '—' }}
+                {{ app.installDate ? (app.installDate | date: 'mediumDate') : '—' }}
             </dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">Size</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ formatSize(app.Size) }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ formatSize(app.size) }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5">
             <dt class="text-caption text-on-surface-subtle">System package</dt>
-            <dd class="text-body-sm text-on-surface-variant">{{ bool(app.IsSystemPackage) }}</dd>
+            <dd class="text-body-sm text-on-surface-variant">{{ bool(app.isSystemPackage) }}</dd>
         </div>
 
         <div class="flex flex-col gap-0.5 sm:col-span-2">
             <dt class="text-caption text-on-surface-subtle">Install location</dt>
             <dd class="font-mono text-code break-all text-on-surface-variant">
-                {{ text(app.InstallLocation) }}
+                {{ text(app.installLocation) }}
             </dd>
         </div>
     </dl>

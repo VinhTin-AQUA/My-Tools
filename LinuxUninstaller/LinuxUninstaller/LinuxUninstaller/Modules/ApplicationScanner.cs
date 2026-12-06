@@ -77,9 +77,7 @@ namespace LinuxUninstaller.Modules
         public static async Task<List<ApplicationInfo>> GetInstalledApplications(string? appName = null)
         {
             var applications = new List<ApplicationInfo>();
-            if (appName != null && string.IsNullOrWhiteSpace(appName))
-                return applications;
-
+            
             // APT / DPKG
             var dpkgOutput = await SystemInfo.Run(
                 "dpkg-query",
@@ -124,7 +122,6 @@ namespace LinuxUninstaller.Modules
                          StringSplitOptions.RemoveEmptyEntries))
             {
                 var fields = line.Split('\t');
-
                 if (fields.Length < 7 || !fields[5].StartsWith("ii"))
                     continue;
 
@@ -144,12 +141,7 @@ namespace LinuxUninstaller.Modules
                     Description = fields[6],
                     InstallDate = installDates.GetValueOrDefault(package)
                 };
-
-                if (appName == null ||
-                    app.Name.Contains(appName, StringComparison.OrdinalIgnoreCase))
-                {
-                    applications.Add(app);
-                }
+                applications.Add(app);
             }
 
             // Flatpak
@@ -180,22 +172,15 @@ namespace LinuxUninstaller.Modules
                     IsSystemPackage = fields[6].Equals("system", StringComparison.OrdinalIgnoreCase)
                 };
 
-                if (appName == null ||
-                    app.Name.Contains(appName, StringComparison.OrdinalIgnoreCase) ||
-                    app.PackageName.Contains(appName, StringComparison.OrdinalIgnoreCase))
-                {
-                    applications.Add(app);
-                }
+                applications.Add(app);
             }
 
             // Snap
             var snapOutput = await SystemInfo.Run("snap", "list");
 
-            foreach (var line in snapOutput.Split('\n',
-                         StringSplitOptions.RemoveEmptyEntries).Skip(1))
+            foreach (var line in snapOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1))
             {
                 var fields = System.Text.RegularExpressions.Regex.Split(line.Trim(), @"\s+");
-
                 if (fields.Length < 6)
                     continue;
 
@@ -211,14 +196,14 @@ namespace LinuxUninstaller.Modules
                     IsSystemPackage = false
                 };
 
-                if (appName == null ||
-                    app.Name.Contains(appName, StringComparison.OrdinalIgnoreCase))
-                {
-                    applications.Add(app);
-                }
+                applications.Add(app);
             }
+            
+            if (appName == null && string.IsNullOrEmpty(appName))
+                return applications;
 
             return applications
+                .Where(x => x.Name.Contains(appName, StringComparison.OrdinalIgnoreCase))
                 .GroupBy(x => $"{x.PackageManager}:{x.PackageName}", StringComparer.OrdinalIgnoreCase)
                 .Select(x => x.First())
                 .OrderBy(x => x.Name)

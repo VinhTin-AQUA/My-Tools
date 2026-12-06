@@ -426,3 +426,10 @@ FodyWeavers.xsd
 #*.lscache
 
 .idea
+
+# Ignore all wwwroot contents
+**/wwwroot/**
+
+# Keep .gitkeep
+!**/wwwroot/.gitkeep
+

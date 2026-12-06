@@ -1,13 +1,17 @@
 export interface ApplicationInfo {
-    Name: string;
-    PackageName: string;
-    Version?: string | null;
-    Description?: string | null;
-    Publisher?: string | null;
-    PackageManager: string;
-    Architecture?: string | null;
-    InstallDate?: Date | null;
-    InstallLocation?: string | null;
-    Size?: number | null;
-    IsSystemPackage?: boolean | null;
+    name: string;
+    packageName: string;
+    version?: string | null;
+    description?: string | null;
+    publisher?: string | null;
+    packageManager: string;
+    architecture?: string | null;
+    installDate?: Date | null;
+    installLocation?: string | null;
+    size?: number | null;
+    isSystemPackage?: boolean | null;
+}
+
+export interface ApplicationRequestDto {
+    appName: string | null;
 }

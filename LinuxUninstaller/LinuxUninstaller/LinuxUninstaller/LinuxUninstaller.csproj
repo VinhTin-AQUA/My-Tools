@@ -9,4 +9,15 @@
         <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
+    <ItemGroup>
+      <PackageReference Include="NewTun.WebUISharp" Version="1.0.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="wwwroot\**\*">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+        </None>
+    </ItemGroup>
+
 </Project>

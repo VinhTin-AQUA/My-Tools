@@ -27,7 +27,7 @@ export class ApplicationItemComponent {
     }
 
     protected copyPackageName(): void {
-        void navigator.clipboard?.writeText(this.application().PackageName);
+        void navigator.clipboard?.writeText(this.application().packageName);
         this.closeMenu();
     }
 
