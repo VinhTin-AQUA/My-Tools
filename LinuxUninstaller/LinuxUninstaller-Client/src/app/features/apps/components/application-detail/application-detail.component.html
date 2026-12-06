@@ -1,0 +1,64 @@
+@let app = application();
+
+<div class="surface-panel flex flex-col gap-lg p-lg">
+    <header class="flex flex-col gap-xs pe-10">
+        <h2 class="text-headline-sm text-on-surface">{{ app.Name }}</h2>
+
+        @if (app.Description) {
+            <p class="text-body-sm text-on-surface-muted">{{ app.Description }}</p>
+        }
+    </header>
+
+    <dl class="grid grid-cols-1 gap-md sm:grid-cols-2">
+        <div class="flex flex-col gap-0.5 sm:col-span-2">
+            <dt class="text-caption text-on-surface-subtle">Package name</dt>
+            <dd class="font-mono text-code break-all text-on-surface-variant">
+                {{ app.PackageName }}
+            </dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Version</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Version) }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Publisher</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Publisher) }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Package manager</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ app.PackageManager }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Architecture</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ text(app.Architecture) }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Install date</dt>
+            <dd class="text-body-sm text-on-surface-variant">
+                {{ app.InstallDate ? (app.InstallDate | date: 'mediumDate') : '—' }}
+            </dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">Size</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ formatSize(app.Size) }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+            <dt class="text-caption text-on-surface-subtle">System package</dt>
+            <dd class="text-body-sm text-on-surface-variant">{{ bool(app.IsSystemPackage) }}</dd>
+        </div>
+
+        <div class="flex flex-col gap-0.5 sm:col-span-2">
+            <dt class="text-caption text-on-surface-subtle">Install location</dt>
+            <dd class="font-mono text-code break-all text-on-surface-variant">
+                {{ text(app.InstallLocation) }}
+            </dd>
+        </div>
+    </dl>
+</div>

@@ -1,0 +1,183 @@
+<aside
+    class="relative flex h-dvh shrink-0 flex-col border-r border-outline bg-surface-container-low transition-[width] duration-150 ease-standard"
+    [class.w-60]="!collapsed()"
+    [class.w-16]="collapsed()"
+>
+    <header
+        class="flex h-14 shrink-0 items-center gap-sm border-b border-outline px-sm"
+        [class.justify-center]="collapsed()"
+    >
+        <span
+            class="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-on-primary shadow-raised"
+        >
+            <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path
+                    d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+                />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+            </svg>
+        </span>
+
+        @if (!collapsed()) {
+            <span class="truncate text-label-md whitespace-nowrap text-on-surface">
+                App Uninstaller
+            </span>
+        }
+    </header>
+
+    <button
+        type="button"
+        class="absolute top-4 -right-3 z-10 flex size-6 items-center justify-center rounded-full border border-outline bg-surface-container-high text-on-surface-muted shadow-raised transition-colors duration-150 ease-standard hover:bg-surface-container-highest hover:text-on-surface"
+        aria-controls="app-sidebar-nav"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [attr.title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        (click)="toggle()"
+    >
+        @if (collapsed()) {
+            <svg
+                class="size-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+        } @else {
+            <svg
+                class="size-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+        }
+    </button>
+
+    <nav
+        id="app-sidebar-nav"
+        aria-label="Main navigation"
+        class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-sm"
+    >
+        @for (item of menuItems; track item.path) {
+            <a
+                [routerLink]="item.path"
+                routerLinkActive
+                #link="routerLinkActive"
+                class="flex h-8 shrink-0 items-center gap-sm rounded-md px-sm text-label-md whitespace-nowrap transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                [attr.aria-current]="link.isActive ? 'page' : null"
+                [attr.title]="collapsed() ? item.label : null"
+                [class.justify-center]="collapsed()"
+                [class.bg-surface-container-high]="link.isActive"
+                [class.text-on-surface]="link.isActive"
+                [class.text-on-surface-muted]="!link.isActive"
+                [class.shadow-hairline]="link.isActive"
+            >
+                @switch (item.icon) {
+                    @case ('apps') {
+                        <svg
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <rect width="7" height="7" x="3" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="14" rx="1" />
+                            <rect width="7" height="7" x="3" y="14" rx="1" />
+                        </svg>
+                    }
+                    @case ('package-managers') {
+                        <svg
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m7.5 4.27 9 5.15" />
+                            <path
+                                d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+                            />
+                            <path d="m3.3 7 8.7 5 8.7-5" />
+                            <path d="M12 22V12" />
+                        </svg>
+                    }
+                    @case ('system-info') {
+                        <svg
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <rect width="20" height="14" x="2" y="3" rx="2" />
+                            <path d="M8 21h8" />
+                            <path d="M12 17v4" />
+                        </svg>
+                    }
+                    @case ('about') {
+                        <svg
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4" />
+                            <path d="M12 8h.01" />
+                        </svg>
+                    }
+                }
+
+                @if (!collapsed()) {
+                    <span class="truncate">{{ item.label }}</span>
+                }
+            </a>
+        }
+    </nav>
+
+    <footer class="shrink-0 border-t border-outline p-sm">
+        <div class="flex items-center gap-sm" [class.justify-center]="collapsed()">
+            @if (!collapsed()) {
+                <span class="size-1.5 shrink-0 rounded-full bg-secondary" aria-hidden="true"></span>
+                <span class="truncate text-caption text-on-surface-subtle">Version 1.0.0</span>
+            } @else {
+                <span class="font-mono text-code text-on-surface-subtle">1.0.0</span>
+            }
+        </div>
+    </footer>
+</aside>

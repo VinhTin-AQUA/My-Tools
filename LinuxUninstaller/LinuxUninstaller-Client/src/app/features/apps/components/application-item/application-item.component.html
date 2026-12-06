@@ -1,0 +1,145 @@
+@let app = application();
+
+<div
+    class="relative flex items-center gap-md rounded-md border border-outline px-md py-sm transition-colors duration-150 ease-standard hover:bg-surface-container-high"
+    [class.bg-surface-container]="!selected()"
+    [class.bg-surface-container-high]="selected()"
+    [class.shadow-hairline]="selected()"
+>
+    <button
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-md text-left"
+        [attr.aria-current]="selected() ? 'true' : null"
+        (click)="selectApplication()"
+    >
+        <span class="flex min-w-0 flex-1 flex-col items-start gap-xs">
+            <span class="max-w-full truncate text-label-lg text-on-surface">{{ app.Name }}</span>
+
+            <span
+                class="flex min-w-0 flex-wrap items-center gap-x-sm gap-y-0.5 text-body-sm text-on-surface-muted"
+            >
+                <span class="truncate">{{ app.Version ? 'v' + app.Version : '—' }}</span>
+                <span
+                    class="size-0.5 shrink-0 rounded-full bg-on-surface-subtle"
+                    aria-hidden="true"
+                ></span>
+                <span class="truncate">{{ app.Publisher ?? 'Unknown publisher' }}</span>
+            </span>
+        </span>
+
+        <span
+            class="shrink-0 rounded-full border border-outline px-sm py-0.5 text-caption text-on-surface-variant"
+        >
+            {{ app.PackageManager }}
+        </span>
+    </button>
+
+    <button
+        type="button"
+        class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-on-surface-subtle transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+        aria-haspopup="menu"
+        aria-label="Application actions"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+    >
+        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="19" cy="12" r="1.5" />
+        </svg>
+    </button>
+
+    @if (menuOpen()) {
+        <button
+            type="button"
+            class="fixed inset-0 z-10 cursor-default"
+            tabindex="-1"
+            aria-hidden="true"
+            (click)="closeMenu()"
+        ></button>
+
+        <div
+            role="menu"
+            class="absolute top-full right-0 z-20 mt-xs w-48 rounded-md border border-outline bg-surface-container-highest p-xs shadow-raised"
+            (click)="closeMenu()"
+        >
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="copyPackageName()"
+            >
+                Copy package name
+            </button>
+
+            <div role="separator" class="my-xs h-px bg-outline" aria-hidden="true"></div>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="uninstall()"
+            >
+                Uninstall
+            </button>
+
+            <div role="separator" class="my-xs h-px bg-outline" aria-hidden="true"></div>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="findExecutable()"
+            >
+                Find executable
+            </button>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="findUserFiles()"
+            >
+                Find user files
+            </button>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="findServices()"
+            >
+                Find services
+            </button>
+
+            <div role="separator" class="my-xs h-px bg-outline" aria-hidden="true"></div>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="clearCache()"
+            >
+                Clear cache
+            </button>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="clearTemp()"
+            >
+                Clear temp
+            </button>
+
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="clearAllData()"
+            >
+                Clear all data
+            </button>
+        </div>
+    }
+</div>

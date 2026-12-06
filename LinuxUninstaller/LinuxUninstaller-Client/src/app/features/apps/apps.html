@@ -1,0 +1,41 @@
+<section class="flex flex-col gap-lg">
+    <form class="flex w-full items-center gap-sm" role="search" (submit)="search($event)">
+        <input
+            type="search"
+            class="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-surface-container px-sm text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:border-on-surface focus:outline-none"
+            placeholder="Search applications..."
+            aria-label="Search applications"
+            [value]="query()"
+            (input)="updateQuery($event)"
+        />
+
+        <button
+            type="submit"
+            class="flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-md text-label-md text-on-primary shadow-raised transition-opacity duration-150 ease-standard hover:opacity-90"
+        >
+            Search
+        </button>
+    </form>
+
+    <div class="flex flex-col gap-sm">
+        @for (application of filteredApplications(); track application.PackageName) {
+            <app-application-item
+                [application]="application"
+                [selected]="selected() === application"
+                (select)="select(application)"
+            />
+        } @empty {
+            <div
+                class="surface-panel flex min-h-48 flex-col items-center justify-center gap-sm p-lg text-center"
+            >
+                <p class="text-body-sm text-on-surface-subtle">
+                    No applications match your search.
+                </p>
+            </div>
+        }
+    </div>
+
+    @if (selected(); as application) {
+        <app-application-detail-dialog [application]="application" (close)="closeDetail()" />
+    }
+</section>

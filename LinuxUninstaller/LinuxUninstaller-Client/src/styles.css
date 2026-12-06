@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+
+/* ============================================================================
+   Fonts — self-hosted, lấy từ public/fonts
+   ========================================================================== */
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/inter/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/inter/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+}
+
+/* Roboto chỉ dùng làm fallback khi máy không có Inter */
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Roboto';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Roboto/Roboto-Italic-VariableFont_wdth,wght.ttf') format('truetype');
+}
+
+/* ============================================================================
+   Linear Design System — tokens
+   Mọi giá trị lấy từ DESIGN.md. Không tự ý thêm màu/font/bo góc mới.
+   Dùng qua class Tailwind, ví dụ:
+     bg-background text-on-surface-variant border-outline
+     text-headline-lg font-sans rounded-full p-section shadow-hairline
+   ========================================================================== */
+@theme static {
+    /* --------------------------------------------------------------------------
+     Colors — 16 roles
+     -------------------------------------------------------------------------- */
+    --color-background: #08090a;
+    --color-surface: #08090a;
+    --color-on-background: #f7f8f8;
+    --color-on-surface: #f7f8f8;
+
+    /* 4 cấp độ chữ: on-surface > on-surface-variant > on-surface-muted > on-surface-subtle */
+    --color-on-surface-variant: #d0d6e0;
+    --color-on-surface-muted: #8a8f98;
+    --color-on-surface-subtle: #62666d;
+
+    /* Tonal surfaces — nâng dần từ nền */
+    --color-surface-container-low: #0f1011;
+    --color-surface-container: #121414;
+    --color-surface-container-high: #161718;
+    --color-surface-container-highest: #1c1c1d;
+
+    /* Lớp phủ trong suốt cho card/control */
+    --color-overlay: #ffffff05;
+    --color-overlay-strong: #f7f8f808;
+
+    /* Đường viền hairline */
+    --color-outline: #ffffff14;
+    --color-outline-variant: #2e2e32;
+
+    /* Hành động chính dựa trên tương phản, không dựa trên màu */
+    --color-primary: #e5e5e6;
+    --color-on-primary: #08090a;
+    --color-secondary: #f0bf00;
+
+    /* --------------------------------------------------------------------------
+     Typography — font family
+     -------------------------------------------------------------------------- */
+    --font-sans:
+        'Inter Variable', 'Inter', 'Roboto', 'SF Pro Display', -apple-system, BlinkMacSystemFont,
+        'Segoe UI', sans-serif;
+    --font-mono:
+        'Berkeley Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Variable font weight của Linear dùng 510 thay cho 500 */
+    --font-weight-normal: 400;
+    --font-weight-medium: 510;
+
+    /* --------------------------------------------------------------------------
+     Typography — thang chữ (dùng: text-headline-lg, text-body-sm, ...)
+     Đã tăng nhẹ ~1px so với DESIGN.md để dễ đọc hơn trên toàn app.
+     -------------------------------------------------------------------------- */
+    --text-headline-display: 66px;
+    --text-headline-display--line-height: 1;
+    --text-headline-display--letter-spacing: -0.022em;
+    --text-headline-display--font-weight: 510;
+
+    --text-headline-lg: 50px;
+    --text-headline-lg--line-height: 1;
+    --text-headline-lg--letter-spacing: -0.022em;
+    --text-headline-lg--font-weight: 510;
+
+    --text-headline-md: 34px;
+    --text-headline-md--line-height: 1.13;
+    --text-headline-md--letter-spacing: -0.022em;
+    --text-headline-md--font-weight: 400;
+
+    --text-headline-sm: 26px;
+    --text-headline-sm--line-height: 1.33;
+    --text-headline-sm--letter-spacing: -0.012em;
+    --text-headline-sm--font-weight: 400;
+
+    --text-body-md: 17px;
+    --text-body-md--line-height: 1.5;
+    --text-body-md--font-weight: 400;
+
+    --text-body-sm: 14px;
+    --text-body-sm--line-height: 1.5;
+    --text-body-sm--letter-spacing: -0.01em;
+    --text-body-sm--font-weight: 400;
+
+    --text-caption: 13px;
+    --text-caption--line-height: 1.17;
+    --text-caption--font-weight: 400;
+
+    --text-label-lg: 17px;
+    --text-label-lg--font-weight: 510;
+
+    --text-label-md: 14px;
+    --text-label-md--font-weight: 510;
+
+    --text-label-sm: 13px;
+    --text-label-sm--line-height: 1.17;
+    --text-label-sm--font-weight: 510;
+
+    --text-code: 13px;
+    --text-code--line-height: 1.4;
+    --text-code--font-weight: 400;
+
+    /* Bản mobile của headline (dùng md:text-headline-display để ghi đè) */
+    --text-headline-display-mobile: 40px;
+    --text-headline-display-mobile--line-height: 1.1;
+    --text-headline-display-mobile--letter-spacing: -0.022em;
+    --text-headline-display-mobile--font-weight: 510;
+
+    --text-headline-lg-mobile: 26px;
+    --text-headline-lg-mobile--line-height: 1.33;
+    --text-headline-lg-mobile--letter-spacing: -0.012em;
+    --text-headline-lg-mobile--font-weight: 510;
+
+    /* --------------------------------------------------------------------------
+     Spacing — thang đo thực tế của Linear
+     (giữ nguyên thang số mặc định 0,1,2,4,6,8,12,... của Tailwind)
+     -------------------------------------------------------------------------- */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 24px;
+    --spacing-xl: 36px;
+    --spacing-gutter: 8px;
+    --spacing-section: 128px;
+
+    /* --------------------------------------------------------------------------
+     Border radius
+     -------------------------------------------------------------------------- */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-card: 6px;
+    --radius-control: 16px;
+    --radius-full: 9999px;
+
+    /* --------------------------------------------------------------------------
+     Elevation — hairline ring + inset highlight, không dùng shadow đậm
+     -------------------------------------------------------------------------- */
+    --shadow-hairline: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    --shadow-hairline-strong: inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+    --shadow-ring: 0 0 0 1px rgb(0 0 0 / 0.2);
+    --shadow-raised:
+        0 8px 2px 0 rgb(0 0 0 / 0), 0 5px 2px 0 rgb(0 0 0 / 0.01), 0 3px 2px 0 rgb(0 0 0 / 0.04),
+        0 1px 1px 0 rgb(0 0 0 / 0.07), 0 0 1px 0 rgb(0 0 0 / 0.08);
+
+    /* --------------------------------------------------------------------------
+     Motion — chuyển động nhanh, tối đa 0.2s
+     -------------------------------------------------------------------------- */
+    --default-transition-duration: 160ms;
+    --default-transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-emphasized: cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* ============================================================================
+   Base
+   ========================================================================== */
+@layer base {
+    html {
+        color-scheme: dark;
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-background text-body-md text-on-surface font-sans antialiased;
+        min-height: 100dvh;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        @apply bg-primary text-on-primary;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-outline-variant);
+        outline-offset: 2px;
+    }
+
+    code,
+    kbd,
+    samp,
+    pre {
+        @apply font-mono;
+    }
+
+    /* Scrollbar tối, mảnh, đồng bộ với tonal surfaces */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-outline-variant) transparent;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--color-outline-variant);
+        border-radius: var(--radius-full);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-on-surface-subtle);
+    }
+
+    /* Tôn trọng prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ============================================================================
+   Utilities
+   ========================================================================== */
+
+/* Nền tảng cho một khối surface có hairline ring, dùng cho card/panel */
+@utility surface-panel {
+    background-color: var(--color-surface-container-high);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-hairline);
+}
+
+/* Nút pill chuẩn của design system (màu nền truyền qua class bg-*) */
+@utility control-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    height: 32px;
+    padding-inline: var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--text-label-md);
+    font-weight: 510;
+    line-height: 1.5;
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-standard);
+}

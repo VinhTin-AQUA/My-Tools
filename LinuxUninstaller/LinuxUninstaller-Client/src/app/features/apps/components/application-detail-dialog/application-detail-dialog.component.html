@@ -1,0 +1,37 @@
+<div
+    class="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-background/80 p-md sm:p-lg"
+    (click)="closeDialog()"
+>
+    <div
+        class="relative flex max-h-[85dvh] w-full max-w-2xl flex-col"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="'Details for ' + application().Name"
+        (click)="$event.stopPropagation()"
+    >
+        <div class="overflow-y-auto rounded-card">
+            <app-application-detail [application]="application()" />
+        </div>
+
+        <button
+            type="button"
+            class="absolute top-sm right-sm flex size-7 cursor-pointer items-center justify-center rounded-md border border-outline bg-surface-container-high text-on-surface-subtle transition-colors duration-150 ease-standard hover:bg-surface-container-highest hover:text-on-surface"
+            aria-label="Close details"
+            (click)="closeDialog()"
+        >
+            <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+            </svg>
+        </button>
+    </div>
+</div>

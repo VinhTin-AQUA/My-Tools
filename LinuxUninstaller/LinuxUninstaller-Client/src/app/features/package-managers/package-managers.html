@@ -1,0 +1,13 @@
+<section class="flex flex-col gap-lg">
+    <h1 class="text-headline-sm text-on-surface">Package Managers</h1>
+
+    <div class="flex flex-col gap-sm">
+        @for (packageManager of packageManagers; track packageManager) {
+            <div
+                class="flex h-10 items-center rounded-md border border-outline bg-surface-container px-md text-label-lg text-on-surface"
+            >
+                {{ packageManager }}
+            </div>
+        }
+    </div>
+</section>
