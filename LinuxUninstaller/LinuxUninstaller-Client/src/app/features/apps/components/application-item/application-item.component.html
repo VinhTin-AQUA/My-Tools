@@ -40,7 +40,7 @@
         aria-haspopup="menu"
         aria-label="Application actions"
         [attr.aria-expanded]="menuOpen()"
-        (click)="toggleMenu()"
+        (click)="toggleMenu($event)"
     >
         <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="12" r="1.5" />
@@ -60,7 +60,9 @@
 
         <div
             role="menu"
-            class="absolute top-full right-0 z-20 mt-xs w-48 rounded-md border border-outline bg-surface-container-highest p-xs shadow-raised"
+            class="fixed z-20 w-48 rounded-md border border-outline bg-surface-container-highest p-xs shadow-raised"
+            [style.top.px]="menuPosition().top"
+            [style.left.px]="menuPosition().left"
             (click)="closeMenu()"
         >
             <button
@@ -112,6 +114,15 @@
                 Find services
             </button>
 
+            <button
+                type="button"
+                role="menuitem"
+                class="flex w-full cursor-pointer items-center rounded-sm px-sm py-1.5 text-left text-body-sm text-on-surface-variant transition-colors duration-150 ease-standard hover:bg-overlay hover:text-on-surface"
+                (click)="findRemainingFiles()"
+            >
+                Find remaining files
+            </button>
+
             <div role="separator" class="my-xs h-px bg-outline" aria-hidden="true"></div>
 
             <button
@@ -141,5 +152,16 @@
                 Clear all data
             </button>
         </div>
+    }
+
+    @if (findOpen()) {
+        <app-find-result-dialog
+            [title]="findTitle()"
+            [applicationName]="app.name"
+            [values]="findResults()"
+            [loading]="findLoading()"
+            [error]="findError()"
+            (close)="closeFind()"
+        />
     }
 </div>

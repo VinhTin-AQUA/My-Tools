@@ -15,3 +15,9 @@ export interface ApplicationInfo {
 export interface ApplicationRequestDto {
     appName: string | null;
 }
+
+/** Backend response of the "FindExecutable" function: a single executable path. */
+export type FindExecutableResponse = string;
+
+/** Backend response of the "FindUserFiles", "FindServices" and "FindRemainingFiles" functions. */
+export type FindPathsResponse = string[];

@@ -4,11 +4,113 @@ namespace LinuxUninstaller.Modules
 {
     public static class ApplicationScanner
     {
+        private static readonly Lazy<string[]> SearchDirectories = new(BuildSearchDirectories);
+
         // Tìm executable
-        public static async Task<string> FindExecutable(string app)
+        public static Task<string> FindExecutable(string app)
         {
-            var r = await SystemInfo.Run("which", app);
-            return r;
+            return Task.FromResult(FindExecutablePath(app));
+        }
+
+        private static string FindExecutablePath(string app)
+        {
+            if (string.IsNullOrWhiteSpace(app))
+                return "";
+
+            // Người dùng truyền đường dẫn tuyệt đối / tương đối.
+            if (app.Contains(Path.DirectorySeparatorChar) || app.Contains(Path.AltDirectorySeparatorChar))
+                return IsExecutable(app) ? Path.GetFullPath(app) : "";
+
+            foreach (var directory in SearchDirectories.Value)
+            {
+                var candidate = Path.Combine(directory, app);
+                if (IsExecutable(candidate))
+                    return candidate;
+            }
+
+            return "";
+        }
+
+        /// <summary>
+        ///     Các thư mục có thể chứa executable.
+        ///     PATH của app GUI không có các thư mục do shell (.bashrc) thêm vào,
+        ///     nên phải tự bổ sung các vị trí phổ biến: nvm, fnm, cargo, pyenv, flatpak, snap...
+        /// </summary>
+        private static string[] BuildSearchDirectories()
+        {
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            var directories = new List<string>();
+
+            var path = Environment.GetEnvironmentVariable("PATH");
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                directories.AddRange(
+                    path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
+            }
+
+            directories.AddRange(new[]
+            {
+                "/snap/bin",
+                "/var/lib/flatpak/exports/bin",
+                "/usr/local/bin",
+                Path.Combine(home, ".local", "bin"),
+                Path.Combine(home, ".local", "share", "flatpak", "exports", "bin"),
+                Path.Combine(home, "bin"),
+                Path.Combine(home, ".cargo", "bin"),
+                Path.Combine(home, ".pyenv", "shims"),
+                Path.Combine(home, ".volta", "bin")
+            });
+
+            directories.AddRange(
+                GetChildDirectories(Path.Combine(home, ".nvm", "versions", "node"), "bin"));
+
+            directories.AddRange(
+                GetChildDirectories(Path.Combine(home, ".fnm", "node-versions"), "installation/bin"));
+
+            return directories
+                .Where(Directory.Exists)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        private static IEnumerable<string> GetChildDirectories(string root, string relativePath)
+        {
+            if (!Directory.Exists(root))
+                return Array.Empty<string>();
+
+            try
+            {
+                return Directory
+                    .GetDirectories(root, "*", SearchOption.TopDirectoryOnly)
+                    .Select(version => Path.Combine(version, relativePath))
+                    .Where(Directory.Exists);
+            }
+            catch
+            {
+                return Array.Empty<string>();
+            }
+        }
+
+        private static bool IsExecutable(string path)
+        {
+            try
+            {
+                if (!File.Exists(path))
+                    return false;
+
+                if (OperatingSystem.IsWindows())
+                    return false;
+
+                var mode = File.GetUnixFileMode(path);
+                return (mode & (UnixFileMode.UserExecute
+                    | UnixFileMode.GroupExecute
+                    | UnixFileMode.OtherExecute)) != 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         // Kiểm tra package manager nào đã cài ứng dụng

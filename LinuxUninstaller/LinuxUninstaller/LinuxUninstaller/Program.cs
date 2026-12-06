@@ -1,5 +1,4 @@
 ﻿using LinuxUninstaller.Core;
-using LinuxUninstaller.Hanlders;
 using LinuxUninstaller.Modules;
 using WebUISharp;
 
@@ -9,18 +8,9 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        const string actionSearcApps = "SearchApps";
-        
         // create window
         var window = WebUI.NewWindow();
-        
-        WebUIBinding.BindAsyncFunction(window, actionSearcApps,
-            ApplicationHandlers.SearchApps,
-            AppJsonContext.Default.WebUIResponseListApplicationInfo);
-        
-        // WebUIBinder.BindAsyncFunctionWithNullValue(window, "libcaesiumCompressImage", LibcaesiumHandler.CompressImage);
-        //     
-        // WebUIBinder.Bind(window, "openFolder", FolderHandler.OpenFolder);
+        HandlerRegistry.RegisterAll(window);
         
         WebUI.SetConfig(WebuiConfig.asynchronous_response, true);
         WebUI.SetEventBlocking(window, false);
@@ -34,7 +24,6 @@ class Program
         Console.WriteLine($"Root folder set to: {rootPath}");
             
         // Show window
-        // WebUIManager.Show(window, "/wwwroot/index.html");
         WebUI.Show(window, "index.html");
 
         // Wait

@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
-import { linuxInfo } from './system-info.data';
-import { LinuxInfo } from './system-info.model';
+import { WebUIResponse } from '../../core/webui.core';
+import { WebuiService } from '../../services/webui-service';
+import { LinuxInfo } from './models/system-info.model';
 
 @Component({
     selector: 'app-system-info',
@@ -10,5 +11,29 @@ import { LinuxInfo } from './system-info.model';
     styleUrl: './system-info.css',
 })
 export class SystemInfo {
-    protected readonly info: LinuxInfo = linuxInfo;
+    protected readonly info = signal<LinuxInfo | null>(null);
+    protected readonly loading = signal(false);
+
+    constructor(private webuiService: WebuiService) {}
+
+    async ngOnInit(): Promise<void> {
+        await this.loadOperatingSystem();
+    }
+
+    private async loadOperatingSystem(): Promise<void> {
+        this.loading.set(true);
+
+        try {
+            const response = await this.webuiService.callJson<WebUIResponse<LinuxInfo>>(
+                'GetOperatingSystem',
+                {},
+            );
+
+            this.info.set(response.data ?? null);
+        } catch {
+            this.info.set(null);
+        } finally {
+            this.loading.set(false);
+        }
+    }
 }
