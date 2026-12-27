@@ -1,4 +1,5 @@
-﻿using QuickTools.Windows.Handlers.FolderHandlers;
+﻿using QuickTools.Windows.Handlers;
+using QuickTools.Windows.Handlers.FolderHandlers;
 using QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers;
 using QuickTools.Windows.Handlers.IloveimgHandlers;
 using QuickTools.Windows.Handlers.LibcaesiumHandlers;
@@ -19,7 +20,6 @@ namespace QuickTools.Windows
             // WebUIBinder.Bind(window, "requestData", ExampleHandlers.RequestDataHandler);
             // WebUIBinder.BindAsyncFunction(window, "asyncFunction", ExampleHandlers.MyAsyncFunction);
             
-            
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "upscaleImage", UpscaleImageHandler.UpscaleImage);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "libcaesiumCompressImage", LibcaesiumHandler.CompressImage);
             
@@ -38,6 +38,7 @@ namespace QuickTools.Windows
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_SetUrl", GoogleSheetPasswordManagerConfigHandler.SetUrl);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_GetConfig", GoogleSheetPasswordManagerConfigHandler.GetConfig);
             
+            HandlerRegistry.RegisterAll(window);
             
             // Cấu hình async
             WebUI.SetConfig(WebuiConfig.asynchronous_response, true);

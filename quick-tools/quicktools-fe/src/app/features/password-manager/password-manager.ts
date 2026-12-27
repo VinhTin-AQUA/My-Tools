@@ -112,6 +112,8 @@ export class PasswordManager {
                 WebUIResponse<PasswordManagerModel[]>
             >('GoogleSheetPasswordManagerHandler_GetAll', {});
 
+            this.isLoading.set(false);
+
             if (!response.success) {
                 this.messageService.add({
                     severity: 'error',

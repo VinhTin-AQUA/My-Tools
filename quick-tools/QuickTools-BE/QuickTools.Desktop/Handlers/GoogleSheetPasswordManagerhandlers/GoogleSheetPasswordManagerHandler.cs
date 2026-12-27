@@ -21,8 +21,8 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
         public static async Task<object?> GetAll(UIntPtr window, UIntPtr event_type, IntPtr element,
             UIntPtr event_number, UIntPtr bind_id)
         {
-            var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
-            if (string.IsNullOrWhiteSpace(config.Url) || string.IsNullOrWhiteSpace(config.Key))
+            var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig?>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
+            if (config == null || string.IsNullOrWhiteSpace(config.Url) || string.IsNullOrWhiteSpace(config.Key))
             {
                 return SendResponse(window, event_number,
                     CreateErrorResponse<List<GoogleSheetPasswordModel>>("GetAll", "API URL or Key is not configured."));
