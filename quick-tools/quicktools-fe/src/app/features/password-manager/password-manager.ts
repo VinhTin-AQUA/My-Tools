@@ -1,6 +1,8 @@
-import { Component, signal, viewChild, ViewChild } from '@angular/core';
+import { Component, computed, signal, viewChild, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { Menu, MenuModule } from '@openng/optimus-ui/menu';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
@@ -11,8 +13,7 @@ import { WebuiService } from '../../services/webui-service';
 import { PasswordManagerAddPassword } from './components/password-manager-add-password/password-manager-add-password';
 import { PasswordManagerDeletePassword } from './components/password-manager-delete-password/password-manager-delete-password';
 import { PasswordManagerEditPassword } from './components/password-manager-edit-password/password-manager-edit-password';
-import { PasswordManagerSetKey } from './components/password-manager-set-key/password-manager-set-key';
-import { PasswordManagerSetUrl } from './components/password-manager-set-url/password-manager-set-url';
+import { PasswordManagerSetConfig } from './components/password-manager-set-config/password-manager-set-config';
 import { PasswordManagerViewPassword } from './components/password-manager-view-password/password-manager-view-password';
 import { PasswordManagerModel } from './models/password-manager.model';
 import { GoogleSheetApiResult } from '../../models/google-sheet-api.model';
@@ -20,7 +21,9 @@ import { GoogleSheetApiResult } from '../../models/google-sheet-api.model';
 @Component({
     selector: 'app-password-manager',
     imports: [
+        FormsModule,
         ButtonModule,
+        InputTextModule,
         MenuModule,
         ToastModule,
         TooltipModule,
@@ -29,8 +32,7 @@ import { GoogleSheetApiResult } from '../../models/google-sheet-api.model';
         PasswordManagerAddPassword,
         PasswordManagerDeletePassword,
         PasswordManagerEditPassword,
-        PasswordManagerSetKey,
-        PasswordManagerSetUrl,
+        PasswordManagerSetConfig,
         PasswordManagerViewPassword,
     ],
     templateUrl: './password-manager.html',
@@ -39,15 +41,27 @@ import { GoogleSheetApiResult } from '../../models/google-sheet-api.model';
 })
 export class PasswordManager {
     readonly passwords = signal<PasswordManagerModel[]>([]);
+    readonly searchTerm = signal('');
+    readonly filteredPasswords = computed(() => {
+        const term = this.searchTerm().trim().toLowerCase();
+
+        if (!term) {
+            return this.passwords();
+        }
+
+        return this.passwords().filter((item) =>
+            item.accountName.toLowerCase().includes(term),
+        );
+    });
     readonly selectedPassword = signal<PasswordManagerModel | null>(null);
     readonly isLoading = signal(false);
     readonly isBackingUp = signal(false);
 
     readonly key = signal('');
     readonly url = signal('');
+    readonly apiKey = signal('');
 
-    readonly showSetKey = signal(false);
-    readonly showSetUrl = signal(false);
+    readonly showSetConfig = signal(false);
     readonly showViewPassword = signal(false);
     readonly showEditPassword = signal(false);
     readonly showDeletePassword = signal(false);
@@ -55,14 +69,9 @@ export class PasswordManager {
 
     readonly headerMenuItems: MenuItem[] = [
         {
-            label: 'Set Key',
-            icon: 'pi pi-key',
-            command: () => this.onSetKey(),
-        },
-        {
-            label: 'Set URL',
-            icon: 'pi pi-link',
-            command: () => this.onSetUrl(),
+            label: 'Set config',
+            icon: 'pi pi-cog',
+            command: () => this.onSetConfig(),
         },
         {
             label: 'Backup',
@@ -145,14 +154,9 @@ export class PasswordManager {
         this.headerMenu()?.toggle(event);
     }
 
-    onSetKey(): void {
+    onSetConfig(): void {
         this.headerMenu()?.hide();
-        this.showSetKey.set(true);
-    }
-
-    onSetUrl(): void {
-        this.headerMenu()?.hide();
-        this.showSetUrl.set(true);
+        this.showSetConfig.set(true);
     }
 
     async duplicateFirstSheet() {
@@ -232,12 +236,10 @@ export class PasswordManager {
 
     /* ========================= popup results ========================= */
 
-    onKeySaved(key: string): void {
-        this.key.set(key);
-    }
-
-    onUrlSaved(url: string): void {
-        this.url.set(url);
+    onConfigSaved(config: { key: string; url: string; apiKey: string }): void {
+        this.key.set(config.key);
+        this.url.set(config.url);
+        this.apiKey.set(config.apiKey);
     }
 
     onPasswordAdded(password: PasswordManagerModel): void {

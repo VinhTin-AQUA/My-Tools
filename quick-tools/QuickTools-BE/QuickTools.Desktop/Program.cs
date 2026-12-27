@@ -26,16 +26,14 @@ namespace QuickTools.Windows
             WebUIBinder.Bind(window, "openFolder", FolderHandler.OpenFolder);
             
             // GoogleSheetPasswordManagerHandler
-            WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerHandler_GetAll", GoogleSheetPasswordManagerHandler.GetAll);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerHandler_Create", GoogleSheetPasswordManagerHandler.Create);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerHandler_Update", GoogleSheetPasswordManagerHandler.Update);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerHandler_Delete", GoogleSheetPasswordManagerHandler.Delete);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerHandler_DuplicateFirstSheet", GoogleSheetPasswordManagerHandler.DuplicateFirstSheet);
 
             // GoogleSheetPasswordManagerConfigHandler
-            WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_SetKey", GoogleSheetPasswordManagerConfigHandler.SetKey);
+            WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_SetConfig", GoogleSheetPasswordManagerConfigHandler.SetConfig);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_VerifyKey", GoogleSheetPasswordManagerConfigHandler.VerifyKey);
-            WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_SetUrl", GoogleSheetPasswordManagerConfigHandler.SetUrl);
             WebUIBinder.BindAsyncFunctionWithNullValue(window, "GoogleSheetPasswordManagerConfigHandler_GetConfig", GoogleSheetPasswordManagerConfigHandler.GetConfig);
             
             HandlerRegistry.RegisterAll(window);

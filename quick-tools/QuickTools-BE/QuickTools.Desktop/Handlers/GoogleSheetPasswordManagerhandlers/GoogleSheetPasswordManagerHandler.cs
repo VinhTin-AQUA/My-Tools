@@ -18,19 +18,18 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
             WriteIndented = true
         };
         
-        public static async Task<object?> GetAll(UIntPtr window, UIntPtr event_type, IntPtr element,
+        public static async Task<WebUIResponse<List<GoogleSheetPasswordModel>>> GetAll(UIntPtr window, UIntPtr event_type, IntPtr element,
             UIntPtr event_number, UIntPtr bind_id)
         {
             var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig?>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
             if (config == null || string.IsNullOrWhiteSpace(config.Url) || string.IsNullOrWhiteSpace(config.Key))
             {
-                return SendResponse(window, event_number,
-                    CreateErrorResponse<List<GoogleSheetPasswordModel>>("GetAll", "API URL or Key is not configured."));
+                return WebUIHandler.CreateErrorResponse<List<GoogleSheetPasswordModel>>("GetAll", "API URL or Key is not configured.");
             }
-            
-            var passwords = await GoogleSheetPasswordManagerService.GetAllAsync(config.Url);
+
             try
             {
+                var passwords = await GoogleSheetPasswordManagerService.GetAllAsync(config.Url, config.ApiKey);
                 passwords.ForEach(x =>
                 {
                     x.AccountName = AES256Helper.Decrypt(config.Key, x.AccountName);
@@ -39,43 +38,57 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
                     x.Note = AES256Helper.Decrypt(config.Key, x.Note);
                 });
 
-                return SendResponse(window, event_number, CreateResponse("GetAll", passwords));
+                return WebUIHandler.CreateResponse("GetAll", passwords);
             }
             catch (Exception ex)
             {
-                return SendResponse(window, event_number, CreateResponse("GetAll", passwords));
+                return WebUIHandler.CreateErrorResponse<List<GoogleSheetPasswordModel>>(
+                    "GetAll", ex.Message);
             }
         }
 
         public static async Task<object?> Create(UIntPtr window, UIntPtr event_type, IntPtr element,
             UIntPtr event_number, UIntPtr bind_id)
         {
-            var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
-            if (string.IsNullOrWhiteSpace(config.Url) || string.IsNullOrWhiteSpace(config.Key))
+            try
             {
-                return SendResponse(window, event_number,
-                    CreateErrorResponse<List<GoogleSheetPasswordModel>>("GetAll", "API URL or Key is not configured."));
-            }
-
-            var request = ReadRequest<GoogleSheetPasswordModel>(window, event_number);
-            if (request == null)
-            {
-                return SendResponse(window, event_number,
-                    CreateErrorResponse<GoogleSheetApiResult>("Create",
-                        "Invalid request or API URL is not configured."));
-            }
-
-            var result = await GoogleSheetPasswordManagerService.CreateAsync(
-                config.Url,
-                new GoogleSheetPasswordModel
+                var config =
+                    await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig?>(
+                        GoogleSheetPasswordManagerConfigHandler.ConfigKey);
+                if (config == null || string.IsNullOrWhiteSpace(config.Url) || string.IsNullOrWhiteSpace(config.Key))
                 {
-                    AccountName = AES256Helper.Encrypt(config.Key, request.AccountName),
-                    UserName = AES256Helper.Encrypt(config.Key, request.UserName),
-                    Password = AES256Helper.Encrypt(config.Key, request.Password),
-                    Note = AES256Helper.Encrypt(config.Key, request.Note),
-                });
+                    return SendResponse(window, event_number,
+                        CreateErrorResponse<List<GoogleSheetPasswordModel>>("GetAll",
+                            "API URL or Key is not configured."));
+                }
 
-            return SendResponse(window, event_number, CreateResponse("Create", result));
+                var request = ReadRequest<GoogleSheetPasswordModel>(window, event_number);
+                if (request == null)
+                {
+                    return SendResponse(window, event_number,
+                        CreateErrorResponse<GoogleSheetApiResult>("Create",
+                            "Invalid request or API URL is not configured."));
+                }
+
+                var result = await GoogleSheetPasswordManagerService.CreateAsync(
+                    config.Url,
+                    config.ApiKey,
+                    new GoogleSheetPasswordModel
+                    {
+                        AccountName = AES256Helper.Encrypt(config.Key, request.AccountName),
+                        UserName = AES256Helper.Encrypt(config.Key, request.UserName),
+                        Password = AES256Helper.Encrypt(config.Key, request.Password),
+                        Note = AES256Helper.Encrypt(config.Key, request.Note),
+                    });
+
+                return SendResponse(window, event_number, CreateResponse("Create", result));
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+                return SendResponse(window, event_number,
+                    CreateErrorResponse<GoogleSheetApiResult>("Create", ex.Message));
+            }
         }
 
         public static async Task<object?> Update(UIntPtr window, UIntPtr event_type, IntPtr element,
@@ -93,6 +106,7 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
 
             var result = await GoogleSheetPasswordManagerService.UpdateAsync(
                 config.Url,
+                config.ApiKey,
                 request.Id,
                 new GoogleSheetPasswordModel
                 {
@@ -109,19 +123,28 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
         public static async Task<object?> Delete(UIntPtr window, UIntPtr event_type, IntPtr element,
             UIntPtr event_number, UIntPtr bind_id)
         {
-            var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
-            var request = ReadRequest<DeleteGoogleSheetPasswordManagerRequest>(window, event_number);
-
-            if (request == null || string.IsNullOrWhiteSpace(config.Url))
+            try
             {
-                return SendResponse(window, event_number,
-                    CreateErrorResponse<GoogleSheetApiResult>("Delete",
-                        "Invalid request or API URL is not configured."));
+                var config = await JsonStorageSingleton.GoogleSheetConfigInstance.GetItemAsync<GoogleSheetConfig?>(GoogleSheetPasswordManagerConfigHandler.ConfigKey);
+                var request = ReadRequest<DeleteGoogleSheetPasswordManagerRequest>(window, event_number);
+
+                if (request == null || config == null || string.IsNullOrWhiteSpace(config.Url))
+                {
+                    return SendResponse(window, event_number,
+                        CreateErrorResponse<GoogleSheetApiResult>("Delete",
+                            "Invalid request or API URL is not configured."));
+                }
+
+                var result = await GoogleSheetPasswordManagerService.RemoveAsync(config.Url, config.ApiKey, request.Id);
+
+                return SendResponse(window, event_number, CreateResponse("Delete", result));
             }
-
-            var result = await GoogleSheetPasswordManagerService.RemoveAsync(config.Url, request.Id);
-
-            return SendResponse(window, event_number, CreateResponse("Delete", result));
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+                return SendResponse(window, event_number,
+                    CreateErrorResponse<GoogleSheetApiResult>("Delete", ex.Message));
+            }
         }
         
         public static async Task<object?> DuplicateFirstSheet(UIntPtr window, UIntPtr event_type, IntPtr element,
@@ -139,7 +162,7 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
 
             try
             {
-                var result = await GoogleSheetPasswordManagerService.DuplicateFirstSheet(config.Url);
+                var result = await GoogleSheetPasswordManagerService.DuplicateFirstSheet(config.Url, config.ApiKey);
                 return SendResponse(window, event_number, CreateResponse("DuplicateFirstSheet", result));
             }
             catch (Exception e)

@@ -10,17 +10,14 @@ namespace QuickTools.Core.Models
     {
         public string Key { get; set; } = string.Empty;
         public string Url { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
     }
 
     
     public class GoogleSheetApiRequest<T>
     {
         [JsonPropertyName("action")] public string Action { get; set; } = string.Empty;
-
-        [JsonPropertyName("id")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public int? Id { get; set; }
-
+        
         [JsonPropertyName("data")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public T? Data { get; set; }

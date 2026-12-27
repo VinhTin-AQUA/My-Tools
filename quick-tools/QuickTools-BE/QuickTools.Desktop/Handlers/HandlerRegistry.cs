@@ -1,9 +1,15 @@
+using QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers;
+
 namespace QuickTools.Windows.Handlers
 {
     public static class HandlerRegistry
     {
         public static void RegisterAll(UIntPtr window)
         {
+            WebUIBinding.BindAsyncFunction(window, "GoogleSheetPasswordManagerHandler_GetAll",
+                GoogleSheetPasswordManagerHandler.GetAll,
+                AppJsonContext.Default.WebUIResponseListGoogleSheetPasswordModel);
+
             // WebUIBinding.BindAsyncFunction(window, "SearchApps",
             //     ApplicationHandlers.SearchApps,
             //     AppJsonContext.Default.WebUIResponseListApplicationInfo);

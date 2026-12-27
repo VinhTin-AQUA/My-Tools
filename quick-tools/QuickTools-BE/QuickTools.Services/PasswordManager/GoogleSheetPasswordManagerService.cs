@@ -20,18 +20,17 @@ namespace QuickTools.Services.PasswordManager
         }
 
         // Get all
-        public static async Task<List<GoogleSheetPasswordModel>> GetAllAsync(string apiUrl)
+        public static async Task<List<GoogleSheetPasswordModel>> GetAllAsync(string apiUrl, string apiKey)
         {
-            var url = $"{apiUrl}?action=getAll";
-            
+            var url = $"{apiUrl}?action=getAll&key={apiKey}";
             var response = await _httpClient.GetFromJsonAsync<List<GoogleSheetPasswordModel>>(
                 url, JsonOptions);
-            
+
             return response ?? new List<GoogleSheetPasswordModel>();
         }
 
         // CREATE: Thêm tài khoản
-        public static async Task<GoogleSheetApiResult> CreateAsync(string apiUrl, GoogleSheetPasswordModel account)
+        public static async Task<GoogleSheetApiResult> CreateAsync(string apiUrl, string apiKey, GoogleSheetPasswordModel account)
         {
             var request = new GoogleSheetApiRequest<GoogleSheetPasswordModel>
             {
@@ -39,49 +38,63 @@ namespace QuickTools.Services.PasswordManager
                 Data = account
             };
 
-            return await PostAsync(apiUrl, request);
+            return await PostAsync(apiUrl, apiKey, request);
         }
 
         // UPDATE: Cập nhật tài khoản
-        public static async Task<GoogleSheetApiResult> UpdateAsync(string apiUrl, int id, GoogleSheetPasswordModel account)
+        public static async Task<GoogleSheetApiResult> UpdateAsync(string apiUrl, string apiKey, int id, GoogleSheetPasswordModel account)
         {
             var request = new GoogleSheetApiRequest<GoogleSheetPasswordModel>
             {
                 Action = "update",
-                Id = id,
                 Data = account
             };
 
-            return await PostAsync(apiUrl, request);
+            return await PostAsync(apiUrl, apiKey, request);
         }
 
         // DELETE: Xóa tài khoản
-        public static async Task<GoogleSheetApiResult> RemoveAsync(string apiUrl, int id)
+        public static async Task<GoogleSheetApiResult> RemoveAsync(string apiUrl, string apiKey, int id)
         {
             var request = new GoogleSheetApiRequest<GoogleSheetPasswordModel>
             {
                 Action = "remove",
-                Id = id
+                Data = new()
+                {
+                    Id = id
+                }
             };
 
-            return await PostAsync(apiUrl, request);
+            return await PostAsync(apiUrl, apiKey, request);
         }
         
         // DUPLICATE first Sheet
-        public static async Task<GoogleSheetApiResult> DuplicateFirstSheet(string apiUrl)
+        public static async Task<GoogleSheetApiResult> DuplicateFirstSheet(string apiUrl, string apiKey)
         {
             var request = new GoogleSheetApiRequest<GoogleSheetPasswordModel>
             {
                 Action = "duplicateFirstSheet",
             };
 
-            return await PostAsync(apiUrl, request);
+            return await PostAsync(apiUrl, apiKey, request);
         }
 
-        private static async Task<GoogleSheetApiResult> PostAsync<T>(string apiUrl, GoogleSheetApiRequest<T> request)
+        private static async Task<GoogleSheetApiResult> PostAsync<T>(
+            string apiUrl,
+            string apiKey,
+            GoogleSheetApiRequest<T> request)
         {
+            var payload = new
+            {
+                apiKey = apiKey,
+                action = request.Action,
+                data = request.Data
+            };
+
             var response = await _httpClient.PostAsJsonAsync(
-                apiUrl, request, JsonOptions);
+                apiUrl,
+                payload,
+                JsonOptions);
 
             response.EnsureSuccessStatusCode();
 

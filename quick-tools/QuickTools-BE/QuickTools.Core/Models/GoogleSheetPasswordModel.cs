@@ -4,7 +4,9 @@ namespace QuickTools.Core.Models
 {
     public class GoogleSheetPasswordModel
     {
-        [JsonPropertyName("id")] public int Id { get; set; }
+        [JsonPropertyName("id")] 
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+        public int Id { get; set; }
 
         [JsonPropertyName("accountName")] public string AccountName { get; set; } = string.Empty;
 

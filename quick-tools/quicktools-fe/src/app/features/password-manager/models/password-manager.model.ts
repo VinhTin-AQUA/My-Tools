@@ -9,4 +9,5 @@ export interface PasswordManagerModel {
 export interface GoogleSheetConfig {
   key: string;
   url: string;
+  apiKey: string;
 }

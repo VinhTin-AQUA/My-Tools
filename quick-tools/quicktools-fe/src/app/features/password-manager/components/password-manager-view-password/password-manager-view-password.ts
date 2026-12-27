@@ -8,7 +8,7 @@ import { PasswordManagerModel } from '../../models/password-manager.model';
 import {
     VerifyKeyGoogleSheetPasswordManagerRequest,
     VerifyKeyGoogleSheetPasswordManagerResponse,
-} from '../password-manager-set-key/models/passwor-manager-set-key.model';
+} from '../../models/verify-key.model';
 
 interface ViewPasswordField {
     label: string;

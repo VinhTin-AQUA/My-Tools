@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormField, form, required, submit, validate } from '@angular/forms/signals';
 import { MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -6,27 +6,31 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { WebUIResponse } from '../../../../models/webui.response';
 import { WebuiService } from '../../../../services/webui-service';
 import {
-    SetKeyGoogleSheetPasswordManagerRequest,
-    SetKeyGoogleSheetPasswordManagerResponse,
-} from './models/passwor-manager-set-key.model';
+    SetConfigGoogleSheetPasswordManagerRequest,
+    SetConfigGoogleSheetPasswordManagerResponse,
+} from '../../models/password-manager-config.model';
 
-interface SetKeyFormValue {
+interface SetConfigFormValue {
     oldKey: string;
     newKey: string;
     confirmNewKey: string;
+    url: string;
+    apiKey: string;
 }
 
 @Component({
-    selector: 'app-password-manager-set-key',
+    selector: 'app-password-manager-set-config',
     imports: [ButtonModule, FormField, InputTextModule],
-    templateUrl: './password-manager-set-key.html',
-    styleUrl: './password-manager-set-key.css',
+    templateUrl: './password-manager-set-config.html',
+    styleUrl: './password-manager-set-config.css',
 })
-export class PasswordManagerSetKey {
+export class PasswordManagerSetConfig {
     readonly existingKey = input<string | null>(null);
+    readonly currentUrl = input<string | null>(null);
+    readonly currentApiKey = input<string | null>(null);
 
     readonly visibleChange = output<boolean>();
-    readonly keySaved = output<string>();
+    readonly configSaved = output<{ key: string; url: string; apiKey: string }>();
 
     private readonly messageService = inject(MessageService);
     private readonly webuiService = inject(WebuiService);
@@ -34,15 +38,18 @@ export class PasswordManagerSetKey {
     readonly showOldKey = signal(false);
     readonly showNewKey = signal(false);
     readonly showConfirmNewKey = signal(false);
+    readonly showApiKey = signal(false);
     readonly isSaving = signal(false);
 
-    readonly value = signal<SetKeyFormValue>({
+    readonly value = signal<SetConfigFormValue>({
         oldKey: '',
         newKey: '',
         confirmNewKey: '',
+        url: '',
+        apiKey: '',
     });
 
-    readonly setKeyForm = form(this.value, (path) => {
+    readonly configForm = form(this.value, (path) => {
         required(path.oldKey, {
             message: 'Old key is required.',
             when: () => !!this.existingKey(),
@@ -79,7 +86,33 @@ export class PasswordManagerSetKey {
                 ? undefined
                 : { kind: 'new-key-mismatch', message: 'New keys do not match.' };
         });
+
+        required(path.url, { message: 'URL is required.' });
+
+        validate(path.url, ({ value }) =>
+            value().trim() ? undefined : { kind: 'url-required', message: 'URL is required.' },
+        );
+
+        required(path.apiKey, { message: 'API key is required.' });
+
+        validate(path.apiKey, ({ value }) =>
+            value().trim()
+                ? undefined
+                : { kind: 'api-key-required', message: 'API key is required.' },
+        );
     });
+
+    constructor() {
+        effect(() => {
+            const url = this.currentUrl() ?? '';
+            const apiKey = this.currentApiKey() ?? '';
+
+            untracked(() => {
+                this.value.update((current) => ({ ...current, url, apiKey }));
+                this.configForm().reset();
+            });
+        });
+    }
 
     protected close(): void {
         if (this.isSaving()) {
@@ -94,11 +127,20 @@ export class PasswordManagerSetKey {
     }
 
     protected toggleNewKeyVisibility(): void {
-        this.showNewKey.update((visible) => !visible);
+        this.setNewKeyVisibility(!this.showNewKey());
     }
 
     protected toggleConfirmNewKeyVisibility(): void {
-        this.showConfirmNewKey.update((visible) => !visible);
+        this.setNewKeyVisibility(!this.showConfirmNewKey());
+    }
+
+    private setNewKeyVisibility(visible: boolean): void {
+        this.showNewKey.set(visible);
+        this.showConfirmNewKey.set(visible);
+    }
+
+    protected toggleApiKeyVisibility(): void {
+        this.showApiKey.update((visible) => !visible);
     }
 
     protected async onSubmit(event: Event): Promise<void> {
@@ -108,20 +150,22 @@ export class PasswordManagerSetKey {
             return;
         }
 
-        await submit(this.setKeyForm, {
+        await submit(this.configForm, {
             action: async () => {
-                const request: SetKeyGoogleSheetPasswordManagerRequest = {
+                const request: SetConfigGoogleSheetPasswordManagerRequest = {
                     key: this.value().newKey,
+                    url: this.value().url.trim(),
+                    apiKey: this.value().apiKey.trim(),
                 };
 
                 this.isSaving.set(true);
 
-                let response: WebUIResponse<SetKeyGoogleSheetPasswordManagerResponse>;
+                let response: WebUIResponse<SetConfigGoogleSheetPasswordManagerResponse>;
 
                 try {
                     response = await this.webuiService.callJson<
-                        WebUIResponse<SetKeyGoogleSheetPasswordManagerResponse>
-                    >('GoogleSheetPasswordManagerConfigHandler_SetKey', request);
+                        WebUIResponse<SetConfigGoogleSheetPasswordManagerResponse>
+                    >('GoogleSheetPasswordManagerConfigHandler_SetConfig', request);
                 } finally {
                     this.isSaving.set(false);
                 }
@@ -129,23 +173,26 @@ export class PasswordManagerSetKey {
                 if (!response.success) {
                     this.messageService.add({
                         severity: 'error',
-                        summary: response.title || 'Key could not be saved',
+                        summary: response.title || 'Config could not be saved',
                         detail:
-                            response.description || 'The password manager key could not be saved.',
+                            response.description ||
+                            'The password manager config could not be saved.',
                     });
 
                     return undefined;
                 }
 
-                console.log('Password manager key updated successfully.');
-
                 this.messageService.add({
                     severity: 'success',
-                    summary: 'Key saved',
-                    detail: 'The password manager key was updated.',
+                    summary: 'Config saved',
+                    detail: 'The password manager config was updated.',
                 });
 
-                this.keySaved.emit(response.data?.key ?? request.key);
+                this.configSaved.emit({
+                    key: response.data?.key ?? request.key ?? '',
+                    url: response.data?.url ?? request.url ?? '',
+                    apiKey: response.data?.apiKey ?? request.apiKey ?? '',
+                });
                 this.close();
 
                 return undefined;

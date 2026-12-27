@@ -48,12 +48,12 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 var googleSheetConfig =
                     await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
 
-                if (string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+                if (googleSheetConfig == null || string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
                 {
                     throw new Exception("Google Sheet Config is empty.");
                 }
 
-                var r = await GoogleSheetPasswordManagerService.RemoveAsync(googleSheetConfig.Url, id);
+                var r = await GoogleSheetPasswordManagerService.RemoveAsync(googleSheetConfig.Url, googleSheetConfig.ApiKey, id);
 
                 if (!r.Success)
                 {

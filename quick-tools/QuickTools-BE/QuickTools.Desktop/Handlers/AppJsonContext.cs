@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using QuickTools.Core.Models;
 using QuickTools.Core.Responses;
 
 namespace QuickTools.Windows.Handlers
@@ -11,6 +12,7 @@ namespace QuickTools.Windows.Handlers
         WriteIndented = true)]
     
     [JsonSerializable(typeof(WebUIResponse<bool>))]
+    [JsonSerializable(typeof(WebUIResponse<List<GoogleSheetPasswordModel>>))]
     internal partial class AppJsonContext : JsonSerializerContext
     {
     }

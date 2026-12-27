@@ -53,15 +53,17 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
             var googleSheetConfig =
                 await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
             
-            _key = string.IsNullOrWhiteSpace(googleSheetConfig.Key) ? null : googleSheetConfig.Key;
-            
-            if (string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+                        
+            if (googleSheetConfig == null || string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
             {
-                await NotificationService.ShowAsync(1, "Google Sheet Config is empty.", $"Please set key and url ({googleSheetConfig.Key})");
+                await NotificationService.ShowAsync(1, "Google Sheet Config is empty.", $"Please set key, url or api key");
                 return;
             }
             
-            var passwords = await GoogleSheetPasswordManagerService.GetAllAsync(googleSheetConfig.Url);
+            _key = string.IsNullOrWhiteSpace(googleSheetConfig.Key) ? null : googleSheetConfig.Key;
+
+            
+            var passwords = await GoogleSheetPasswordManagerService.GetAllAsync(googleSheetConfig.Url, googleSheetConfig.ApiKey);
             try
             {
                 passwords.ForEach(p =>
@@ -145,12 +147,12 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 var googleSheetConfig =
                     await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
 
-                if (string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+                if (googleSheetConfig == null || string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
                 {
                     throw new Exception("Google Sheet Config is empty.");
                 }
 
-                var r = await GoogleSheetPasswordManagerService.DuplicateFirstSheet(googleSheetConfig.Url);
+                var r = await GoogleSheetPasswordManagerService.DuplicateFirstSheet(googleSheetConfig.Url, googleSheetConfig.ApiKey);
                 if (r.Success)
                 {
                     await NotificationService.ShowAsync(1, "Backup successfully", "");

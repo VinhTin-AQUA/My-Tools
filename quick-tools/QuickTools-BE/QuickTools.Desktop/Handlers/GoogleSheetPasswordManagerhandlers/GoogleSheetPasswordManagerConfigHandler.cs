@@ -18,28 +18,44 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
             WriteIndented = true
         };
 
-        public static async Task<object?> SetKey(UIntPtr window, UIntPtr event_type, IntPtr element,
+        public static async Task<object?> SetConfig(UIntPtr window, UIntPtr event_type, IntPtr element,
             UIntPtr event_number, UIntPtr bind_id)
         {
-            var request = ReadRequest<SetKeyGoogleSheetPasswordManagerRequest>(window, event_number);
+            var request = ReadRequest<SetConfigGoogleSheetPasswordManagerRequest>(window, event_number);
 
             if (request == null)
             {
                 return SendResponse(window, event_number,
-                    CreateErrorResponse<SetKeyGoogleSheetPasswordManagerResponse>("SetKey", "Invalid request."));
+                    CreateErrorResponse<SetConfigGoogleSheetPasswordManagerResponse>("SetConfig", "Invalid request."));
             }
 
             var config = await GetConfigAsync();
-            config.Key = request.Key;
+
+            if (request.Key != null)
+            {
+                config.Key = request.Key;
+            }
+
+            if (request.Url != null)
+            {
+                config.Url = request.Url;
+            }
+
+            if (request.ApiKey != null)
+            {
+                config.ApiKey = request.ApiKey;
+            }
 
             var saved = await SaveConfigAsync(config);
-            var response = new SetKeyGoogleSheetPasswordManagerResponse
+            var response = new SetConfigGoogleSheetPasswordManagerResponse
             {
-                Key = request.Key,
+                Key = config.Key ?? string.Empty,
+                Url = config.Url ?? string.Empty,
+                ApiKey = config.ApiKey ?? string.Empty,
             };
 
             return SendResponse(window, event_number,
-                CreateResponse("SetKey", response, saved, saved ? string.Empty : "Cannot save key."));
+                CreateResponse("SetConfig", response, saved, saved ? string.Empty : "Cannot save config."));
         }
 
         public static async Task<object?> VerifyKey(UIntPtr window, UIntPtr event_type, IntPtr element,
@@ -62,30 +78,6 @@ namespace QuickTools.Windows.Handlers.GoogleSheetPasswordManagerhandlers
             };
 
             return SendResponse(window, event_number, CreateResponse("VerifyKey", response));
-        }
-
-        public static async Task<object?> SetUrl(UIntPtr window, UIntPtr event_type, IntPtr element,
-            UIntPtr event_number, UIntPtr bind_id)
-        {
-            var request = ReadRequest<SetUrlGoogleSheetPasswordManagerRequest>(window, event_number);
-
-            if (request == null)
-            {
-                return SendResponse(window, event_number,
-                    CreateErrorResponse<SetUrlGoogleSheetPasswordManagerResponse>("SetUrl", "Invalid request."));
-            }
-
-            var config = await GetConfigAsync();
-            config.Url = request.Url;
-
-            var saved = await SaveConfigAsync(config);
-            var response = new SetUrlGoogleSheetPasswordManagerResponse
-            {
-                Url = request.Url,
-            };
-
-            return SendResponse(window, event_number,
-                CreateResponse("SetUrl", response, saved, saved ? string.Empty : "Cannot save URL."));
         }
 
         

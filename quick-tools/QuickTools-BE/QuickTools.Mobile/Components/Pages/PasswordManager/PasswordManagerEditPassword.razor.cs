@@ -145,7 +145,7 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 var googleSheetConfig =
                     await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
 
-                if (string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+                if (googleSheetConfig == null || string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
                 {
                     throw new Exception("Google Sheet Config is empty.");
                 }
@@ -169,7 +169,7 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 };
 
 
-                var r = await GoogleSheetPasswordManagerService.UpdateAsync(googleSheetConfig.Url, Password.Id, password);
+                var r = await GoogleSheetPasswordManagerService.UpdateAsync(googleSheetConfig.Url, googleSheetConfig.ApiKey, Password.Id, password);
                 if (r.Success)
                 {
                     // Dừng loading

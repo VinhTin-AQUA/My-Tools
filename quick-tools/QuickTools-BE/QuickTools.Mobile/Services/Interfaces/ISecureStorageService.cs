@@ -4,7 +4,7 @@ namespace QuickTools.Mobile.Services.Interfaces
     {
         Task<bool> SaveAsync<T>(string key, T data) where T : class, new();
         Task<T?> LoadAsync<T>(string key) where T : class, new();
-        Task<T> LoadOrDefaultAsync<T>(string key) where T : class, new();
+        Task<T?> LoadOrDefaultAsync<T>(string key) where T : class, new();
         Task<bool> ExistsAsync(string key);
         Task<bool> DeleteAsync(string key);
         Task<bool> UpdateAsync<T>(string key, Action<T> updateAction) where T : class, new();

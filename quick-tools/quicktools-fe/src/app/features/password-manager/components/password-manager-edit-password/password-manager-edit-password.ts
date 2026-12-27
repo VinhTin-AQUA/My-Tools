@@ -106,11 +106,16 @@ export class PasswordManagerEditPassword {
     }
 
     protected togglePasswordVisibility(): void {
-        this.showPassword.update((visible) => !visible);
+        this.setPasswordVisibility(!this.showPassword());
     }
 
     protected toggleConfirmPasswordVisibility(): void {
-        this.showConfirmPassword.update((visible) => !visible);
+        this.setPasswordVisibility(!this.showConfirmPassword());
+    }
+
+    private setPasswordVisibility(visible: boolean): void {
+        this.showPassword.set(visible);
+        this.showConfirmPassword.set(visible);
     }
 
     protected close(): void {
