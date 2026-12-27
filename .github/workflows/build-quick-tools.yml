@@ -93,7 +93,9 @@ jobs:
                   java-version: '17'
 
             - name: Install MAUI Android workload for .NET 10
+              working-directory: quick-tools/QuickTools-BE
               run: |
+                  dotnet --version
                   dotnet workload install maui-android
                   dotnet workload list
 
