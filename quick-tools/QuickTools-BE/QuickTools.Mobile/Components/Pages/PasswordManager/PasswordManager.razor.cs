@@ -27,9 +27,9 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
 
         private string? _key;
         private string _url = string.Empty;
+        private string _apiKey = string.Empty;
 
-        private bool _showSetKey;
-        private bool _showSetUrl;
+        private bool _showSetConfig;
         private bool _showViewPassword;
         private bool _showEditPassword;
         private bool _showDeletePassword;
@@ -54,13 +54,21 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
             
                         
-            if (googleSheetConfig == null || string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+            if (googleSheetConfig == null)
             {
                 await NotificationService.ShowAsync(1, "Google Sheet Config is empty.", $"Please set key, url or api key");
                 return;
             }
-            
+
             _key = string.IsNullOrWhiteSpace(googleSheetConfig.Key) ? null : googleSheetConfig.Key;
+            _url = googleSheetConfig.Url;
+            _apiKey = googleSheetConfig.ApiKey;
+
+            if (string.IsNullOrEmpty(googleSheetConfig.Key) || string.IsNullOrEmpty(googleSheetConfig.Url))
+            {
+                await NotificationService.ShowAsync(1, "Google Sheet Config is empty.", $"Please set key, url or api key");
+                return;
+            }
 
             
             var passwords = await GoogleSheetPasswordManagerService.GetAllAsync(googleSheetConfig.Url, googleSheetConfig.ApiKey);
@@ -118,18 +126,11 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
             _headerMenuY = args.ClientY;
         }
 
-        private void OnSetKey()
+        private void OnSetConfig()
         {
             CloseMenus();
-            Console.WriteLine("[PasswordManager] Open set key dialog");
-            _showSetKey = true;
-        }
-
-        private void OnSetUrl()
-        {
-            CloseMenus();
-            Console.WriteLine("[PasswordManager] Open set URL dialog");
-            _showSetUrl = true;
+            Console.WriteLine("[PasswordManager] Open set config dialog");
+            _showSetConfig = true;
         }
 
         private async Task OnBackup()
@@ -241,9 +242,7 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
 
         /* ========================= popup visibility ========================= */
 
-        private void OnSetKeyVisibleChange(bool visible) => _showSetKey = visible;
-
-        private void OnSetUrlVisibleChange(bool visible) => _showSetUrl = visible;
+        private void OnSetConfigVisibleChange(bool visible) => _showSetConfig = visible;
 
         private void OnViewPasswordVisibleChange(bool visible) => _showViewPassword = visible;
 
@@ -259,16 +258,12 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
 
         /* ========================= popup results ========================= */
 
-        private void OnKeySaved(string key)
+        private void OnConfigSaved(GoogleSheetConfig config)
         {
-            _key = key;
-            Console.WriteLine("[PasswordManager] Key saved");
-        }
-
-        private void OnUrlSaved(string url)
-        {
-            _url = url;
-            Console.WriteLine($"[PasswordManager] URL saved: {url}");
+            _key = string.IsNullOrWhiteSpace(config.Key) ? null : config.Key;
+            _url = config.Url;
+            _apiKey = config.ApiKey;
+            Console.WriteLine("[PasswordManager] Config saved");
         }
 
         private void OnPasswordAdded(GoogleSheetPasswordModel password)

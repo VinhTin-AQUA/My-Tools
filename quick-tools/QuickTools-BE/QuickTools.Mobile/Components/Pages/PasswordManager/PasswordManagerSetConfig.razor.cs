@@ -5,31 +5,48 @@ using QuickTools.Mobile.Services.Interfaces;
 
 namespace QuickTools.Mobile.Components.Pages.PasswordManager
 {
-    public partial class PasswordManagerSetKey : ComponentBase
+    public partial class PasswordManagerSetConfig : ComponentBase
     {
         [Inject] protected ISecureStorageService SecureStorageService { get; set; } = default!;
-        
+
         [Parameter]
         public string? ExistingKey { get; set; }
+
+        [Parameter]
+        public string? CurrentUrl { get; set; }
+
+        [Parameter]
+        public string? CurrentApiKey { get; set; }
 
         [Parameter]
         public EventCallback<bool> VisibleChange { get; set; }
 
         [Parameter]
-        public EventCallback<string> KeySaved { get; set; }
+        public EventCallback<GoogleSheetConfig> ConfigSaved { get; set; }
 
         private string _oldKey = string.Empty;
         private string _newKey = string.Empty;
         private string _confirmNewKey = string.Empty;
+        private string _url = string.Empty;
+        private string _apiKey = string.Empty;
 
         private bool _oldKeyTouched;
         private bool _newKeyTouched;
         private bool _confirmNewKeyTouched;
+        private bool _urlTouched;
+        private bool _apiKeyTouched;
 
         private bool _showOldKey;
         private bool _showNewKey;
         private bool _showConfirmNewKey;
+        private bool _showApiKey;
         private bool _isSaving;
+
+        protected override void OnInitialized()
+        {
+            _url = CurrentUrl ?? string.Empty;
+            _apiKey = CurrentApiKey ?? string.Empty;
+        }
 
         /* ========================= validation ========================= */
 
@@ -80,10 +97,26 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
             }
         }
 
+        private string? UrlError =>
+            !_urlTouched
+                ? null
+                : string.IsNullOrWhiteSpace(_url)
+                    ? "URL is required."
+                    : null;
+
+        private string? ApiKeyError =>
+            !_apiKeyTouched
+                ? null
+                : string.IsNullOrWhiteSpace(_apiKey)
+                    ? "API key is required."
+                    : null;
+
         private bool HasErrors =>
             OldKeyError is not null ||
             NewKeyError is not null ||
-            ConfirmNewKeyError is not null;
+            ConfirmNewKeyError is not null ||
+            UrlError is not null ||
+            ApiKeyError is not null;
 
         /* ========================= actions ========================= */
 
@@ -94,31 +127,32 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
 
         private void ToggleNewKeyVisibility()
         {
-            _showNewKey = !_showNewKey;
+            SetNewKeyVisibility(!_showNewKey);
         }
 
         private void ToggleConfirmNewKeyVisibility()
         {
-            _showConfirmNewKey = !_showConfirmNewKey;
+            SetNewKeyVisibility(!_showConfirmNewKey);
+        }
+
+        private void SetNewKeyVisibility(bool visible)
+        {
+            _showNewKey = visible;
+            _showConfirmNewKey = visible;
+        }
+
+        private void ToggleApiKeyVisibility()
+        {
+            _showApiKey = !_showApiKey;
         }
 
         private async Task Close()
         {
-            // if (_isSaving)
-            // {
-            //     return;
-            // }
-
             await VisibleChange.InvokeAsync(false);
         }
 
         private async Task OnSubmit()
         {
-            // if (_isSaving)
-            // {
-            //     return;
-            // }
-
             MarkAllTouched();
 
             if (HasErrors)
@@ -126,25 +160,24 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
                 return;
             }
 
-            // _isSaving = true;
+            _isSaving = true;
 
             try
             {
                 var googleSheetConfig =
                     await SecureStorageService.LoadOrDefaultAsync<GoogleSheetConfig>(AppConstants.GoogleSheetConfigKey);
                 googleSheetConfig.Key = _newKey;
+                googleSheetConfig.Url = _url.Trim();
+                googleSheetConfig.ApiKey = _apiKey.Trim();
                 await SecureStorageService.SaveAsync(AppConstants.GoogleSheetConfigKey, googleSheetConfig);
-                await KeySaved.InvokeAsync(_newKey);
-
-                // Dừng loading
-                // _isSaving = false;
+                await ConfigSaved.InvokeAsync(googleSheetConfig);
 
                 // Đóng popup ngay khi lưu thành công
                 await VisibleChange.InvokeAsync(false);
             }
             finally
             {
-                // _isSaving = false;
+                _isSaving = false;
             }
         }
 
@@ -153,6 +186,8 @@ namespace QuickTools.Mobile.Components.Pages.PasswordManager
             _oldKeyTouched = true;
             _newKeyTouched = true;
             _confirmNewKeyTouched = true;
+            _urlTouched = true;
+            _apiKeyTouched = true;
         }
     }
 }
